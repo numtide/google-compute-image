@@ -1,3 +1,6 @@
+# Google Compute Engine EFI image, built with systemd-repart.
+# Please remember to explicitly declare EFI support during image creation, e.g.
+# gcloud compute images create --guest-os-features=UEFI_COMPATIBLE
 {
   pkgs,
   lib,
