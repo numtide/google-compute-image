@@ -38,7 +38,7 @@
           )
         ];
       };
-
+      packages.${system}.default = self.nixosConfigurations.default.config.system.build.image;
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
       devShells.${system} = {
         default =
