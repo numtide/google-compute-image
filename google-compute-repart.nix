@@ -17,20 +17,24 @@
   ];
 
   config = {
-    system = {
-      image = {
-        id = config.system.name;
-        version = config.system.nixos.version;
-      };
-    };
+    assertions = [
+      {
+        assertion = config.virtualisation.googleComputeImage.efi;
+        message = ''
+          google-compute-repart.nix does not support legacy boot, but EFI only.
+          Please set config.virtualisation.googleComputeImage.efi = true;
+        '';
+      }
+    ];
 
-    virtualisation.googleComputeImage.efi = true;
+    # Opt-in to systemd-boot, systemd-in-initrd, and running systemd-repart during boot.
     boot.loader.systemd-boot.enable = true;
     boot.initrd.systemd.enable = true;
     boot.initrd.systemd.repart.enable = true;
-    # add root partition to systemd-reparts runtime config for resizing during boot
+
+    # Add root images partition to systemd-repart's runtime config for resizing during boot.
     systemd.repart.partitions."20-root" = config.image.repart.partitions."20-root".repartConfig;
-    boot.growPartition = lib.mkForce false; # systemd-repart handles this
+    boot.growPartition = lib.mkForce false; # systemd-repart handles resizing the disk now.
 
     fileSystems =
       let
@@ -116,6 +120,7 @@
 
           "20-root" =
             let
+              # Map upstreams.virtualisation.googleComputeImage.contents to systemd-repart's CopyFiles mechanism.
               contentsToRepart =
                 contents:
                 lib.listToAttrs (
@@ -188,6 +193,8 @@
       in
       lib.asserts.checkAssertWarn cfg.assertions cfg.warnings (
         val.overrideAttrs (old: {
+          # Put the generated image in a tar.gz before writing it to the store.
+          # The result can be directly uploaded to google compute engine
           postInstall = ''
             mv $out/${config.image.filePath} disk.raw
             tar -Sczf $out/${config.image.baseName}.tar.gz disk.raw

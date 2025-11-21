@@ -1,6 +1,7 @@
 # This module intentionally inflates the closure size to
 # test image builder performance
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   # Pull the build-closure of everything in the run-time closure in as well
   system.includeBuildDependencies = true;
 

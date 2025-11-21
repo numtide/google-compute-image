@@ -20,12 +20,22 @@
           google-compute-repart
           # bloat
           # debug
-          {
-            system = {
-              name = "google-compute-image";
-              stateVersion = "25.11";
-            };
-          }
+          (
+            { config, ... }:
+            {
+              system = {
+                name = "google-compute-image";
+                stateVersion = "25.11";
+
+                image = {
+                  id = config.system.name;
+                  version = config.system.nixos.version;
+                };
+
+              };
+              virtualisation.googleComputeImage.efi = true;
+            }
+          )
         ];
       };
 
