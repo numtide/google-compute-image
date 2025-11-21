@@ -7,7 +7,10 @@ The difference to [upstreams module](https://github.com/NixOS/nixpkgs/blob/maste
 By doing so, we loose support for legacy boot, but gain more flexibility with partition layouts and filesystems used as well as performance improvements of the image build. Performance concerns were the primary motivation for this project, as we were seeing excessive memory usage when
 building larger (~40GB) images with `make-disk-image.nix`.
 
-Other then the upstream image, which consists of a single `ext4` partition, we pack `/nix/store` into a read-only `erofs` partition and mount a writable overlay-store at run-time. 
+Other then the upstream image, which consists of a single `ext4` partition, we pack `/nix/store` into a read-only `erofs` partition and mount a writable overlay-store at run-time.
+
+There's an effort to upstream this in https://github.com/NixOS/nixpkgs/pull/463135, but currently waiting for a good way to override
+`system.build.image`. See https://github.com/NixOS/nixpkgs/issues/463249 for discussion.
 
 This work is sponsored by [replit](https://replit.com)
 
