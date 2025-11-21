@@ -1,0 +1,52 @@
+# Google Compute Image
+
+A customized NixOS image module for Google Compute Engine.
+
+The difference to [upstreams module](https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/virtualisation/google-compute-image.nix) is that we are using [systemd-repart](https://www.freedesktop.org/software/systemd/man/latest/systemd-repart.html) to generate disk images, while upstream uses [make-disk-image.nix](https://github.com/NixOS/nixpkgs/blob/master/nixos/lib/make-disk-image.nix).
+
+By doing so, we loose support for legacy boot, but gain more flexibility with partition layouts and filesystems used as well as performance improvements of the image build. Performance concerns were the primary motivation for this project, as we were seeing excessive memory usage when
+building larger (~40GB) images with `make-disk-image.nix`.
+
+Other then the upstream image, which consists of a single `ext4` partition, we pack `/nix/store` into a read-only `erofs` partition and mount a writable overlay-store at run-time. 
+
+This work is sponsored by [replit](https://replit.com)
+
+## Usage
+
+``` text
+├───nixosConfigurations
+│   └───default: NixOS configuration
+└───nixosModules
+    ├───bloat: NixOS module
+    ├───debug: NixOS module
+    └───google-compute-repart: NixOS module
+    ├───nixosConfigurations
+└───packages
+    └───x86_64-linux
+        └───default: package 'google-compute-image-25.11.20251117.89c2b23'
+```
+
+`packages.x86_64-linux.default` produces a ready-to-upload image of `nixosConfigurations.default`,
+an example configuration for the main `nixosModules.google-compute-repart` module.
+
+`nixosModules.debug` and `nixosModules.bloat` are optional modules to aid debugging of early boot and performance testing for larger images.
+Neither is active by default.
+
+To run the example configuration Google cloud:
+
+``` shell
+# Build the image & note the file name
+nix build .#default
+image=$(find ./result -name '*.tar.gz')
+
+# Upload it to a bucket
+gsutil cp $image "gs://$BUCKET_NAME/"
+
+# Create a VM image from it & mark it UEFI-compatible
+gcloud compute images create "$IMAGE_NAME" \
+    --source-uri="gs://$BUCKET_NAME/$(basename $image)" \
+    --project="$PROJECT_ID" \
+    --guest-os-features=UEFI_COMPATIBLE
+```
+
+
