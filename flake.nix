@@ -10,6 +10,7 @@
     {
       nixosModules = {
         google-compute-repart = ./google-compute-repart.nix;
+        bloat = ./bloat.nix;
         debug = ./debug.nix;
       };
 
@@ -17,6 +18,7 @@
         inherit system;
         modules = with self.nixosModules; [
           google-compute-repart
+          # bloat
           # debug
           {
             system = {
