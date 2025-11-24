@@ -50,8 +50,7 @@ To run the example configuration Google cloud:
 
 ``` shell
 # Build the image & note the file name
-nix build .#image
-image=$(find ./result -name '*.tar.gz')
+image=$(nix run .#imageScript)
 
 # Upload it to a bucket
 gsutil cp $image "gs://$BUCKET_NAME/"

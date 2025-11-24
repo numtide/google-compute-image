@@ -70,7 +70,7 @@ in
            ln -s $amendedRepartDefinitionsDir $finalRepartDefinitions
            fakeroot systemd-repart \
              $systemdRepartFlags \
-             /tmp/disk.raw
+             /tmp/disk.raw >&2
            tar --format=oldgnu -Sc -C /tmp disk.raw | pigz > /output/$baseName.tar.gz
            echo $baseName.tar.gz
           '
