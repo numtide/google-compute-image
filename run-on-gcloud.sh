@@ -47,7 +47,7 @@ cleanup() {
     fi
 }
 
-# trap cleanup EXIT
+trap cleanup EXIT
 
 echo -e "\n1. Checking/creating bucket: $BUCKET_NAME"
 if gsutil ls -b "gs://$BUCKET_NAME" 2>/dev/null; then
