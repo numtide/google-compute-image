@@ -31,6 +31,8 @@ let
         pkgs.fakeroot
         pkgs.bash
         pkgs.coreutils
+        pkgs.gnutar
+        pkgs.pigz
       ];
     };
 
@@ -56,6 +58,7 @@ in
         bwrap \
           --unshare-all \
           --ro-bind /nix/store /nix/store \
+          --ro-bind ${lib.getExe pkgs.bash} /bin/sh \
           --bind "$PWD" /output \
           --bind "$TEMPDIR" /tmp \
           --proc /proc \
@@ -68,7 +71,9 @@ in
            ln -s $amendedRepartDefinitionsDir $finalRepartDefinitions
            fakeroot systemd-repart \
              $systemdRepartFlags \
-             /output/$baseName.raw
+             /tmp/disk.raw
+           tar --format=oldgnu -Sc -C /tmp disk.raw | pigz > /output/$baseName.tar.gz
+           echo $baseName.tar.gz
           '
     '';
 

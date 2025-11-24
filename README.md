@@ -31,8 +31,12 @@ This work is sponsored by [replit](https://replit.com)
         └───imageScript: package 'build-disk-image'
 ```
 
-* `packages.x86_64-linux.image` produces a ready-to-upload image of `nixosConfigurations.default`,
-an example configuration of the repositories modules.
+* `packages.x86_64-linux.image` produces an image of `nixosConfigurations.default`,
+an example configuration of the repositories modules. That image still needs to be
+renamed to `disk.raw` and put into a `.tar.gz` before it's ready to be uploaded.
+`imageScript` below already includes that step, but we've decided to wait for
+a solution of https://github.com/NixOS/nixpkgs/issues/463249 before adding it to `image`.
+
 * `packages.x86_64-linux.imageScript` generates a shell script that builds the same image,
 but without storing the resulting image in `/nix/store`.
 The image is written to the current working directory instead.
