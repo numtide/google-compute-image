@@ -10,6 +10,7 @@
     {
       nixosModules = {
         google-compute-repart = ./google-compute-repart.nix;
+        image-script = ./image-script.nix;
         bloat = ./bloat.nix;
         debug = ./debug.nix;
       };
@@ -19,6 +20,7 @@
         modules = with self.nixosModules; [
           google-compute-repart
           # bloat
+          image-script
           # debug
           (
             { config, ... }:
