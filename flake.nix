@@ -35,7 +35,6 @@
                 };
 
               };
-              virtualisation.googleComputeImage.efi = true;
             }
           )
         ];
