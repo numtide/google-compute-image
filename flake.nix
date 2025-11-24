@@ -40,7 +40,11 @@
           )
         ];
       };
-      packages.${system}.default = self.nixosConfigurations.default.config.system.build.image;
+      packages.${system} = {
+        inherit
+          (self.nixosConfigurations.default.config.system.build)
+          image imageScript;
+      };
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
       devShells.${system} = {
         default =
