@@ -58,7 +58,6 @@ in
         bwrap \
           --unshare-all \
           --ro-bind /nix/store /nix/store \
-          --ro-bind ${lib.getExe pkgs.bash} /bin/sh \
           --bind "$PWD" /output \
           --bind "$TEMPDIR" /tmp \
           --proc /proc \
