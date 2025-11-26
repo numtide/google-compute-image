@@ -52,7 +52,7 @@
         "/nix/store" = {
           overlay = {
             lowerdir = [ "/nix/.ro-store" ];
-            upperdir = "/nix/.rw-store/upper";
+            upperdir = "/.rw-store/upper";
             workdir = "/.rw-store/work";
           };
           neededForBoot = true;
