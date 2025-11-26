@@ -49,19 +49,11 @@
           fsType = parts."10-store".repartConfig.Format;
           neededForBoot = true;
         };
-        "/nix/.rw-store" = {
-          device = "none";
-          fsType = "tmpfs";
-          options = [
-            "mode=0755"
-          ];
-          neededForBoot = true;
-        };
         "/nix/store" = {
           overlay = {
             lowerdir = [ "/nix/.ro-store" ];
             upperdir = "/nix/.rw-store/upper";
-            workdir = "/nix/.rw-store/work";
+            workdir = "/.rw-store/work";
           };
           neededForBoot = true;
         };
