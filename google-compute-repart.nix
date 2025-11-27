@@ -25,6 +25,13 @@
     boot.initrd.systemd.enable = true;
     boot.initrd.systemd.repart.enable = true;
 
+    nix.settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+    };
+
     # Add root images partition to systemd-repart's runtime config for resizing during boot.
     systemd.repart.partitions."20-root" = config.image.repart.partitions."20-root".repartConfig;
     boot.growPartition = lib.mkForce false; # systemd-repart handles resizing the disk now.
