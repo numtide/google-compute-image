@@ -44,14 +44,14 @@
           fsType = parts."00-esp".repartConfig.Format;
           neededForBoot = true;
         };
-        "/nix/.ro-store" = {
+        "/.ro-store" = {
           device = "/dev/disk/by-partlabel/${parts."10-store".repartConfig.Label}";
           fsType = parts."10-store".repartConfig.Format;
           neededForBoot = true;
         };
-        "/nix/store" = {
+        "/nix" = {
           overlay = {
-            lowerdir = [ "/nix/.ro-store" ];
+            lowerdir = [ "/.ro-store" ];
             upperdir = "/.rw-store/upper";
             workdir = "/.rw-store/work";
           };
@@ -60,6 +60,7 @@
       };
 
     image = {
+      extension = lib.mkForce "raw";
       repart = {
         sectorSize = 512;
 
@@ -92,29 +93,47 @@
               SizeMinBytes = "128M";
             };
           };
-          "10-store" = {
-            storePaths = [ config.system.build.toplevel ];
-            nixStorePrefix = "/";
-            repartConfig = {
-              Format = "erofs";
-              Label = "store";
-              Minimize = "best";
-              Type = "linux-generic";
-            };
-          };
-
-          "20-root" =
+          "10-store" =
+            let
+              storePaths = [ config.system.build.toplevel ];
+              closureInfo = pkgs.closureInfo { rootPaths = storePaths; };
+            in
             {
+              inherit storePaths;
+              nixStorePrefix = "/store";
+              contents = {
+                # Lets register paths from our read-only nix store by
+                # creating /nix/var/nix/db & friends by loading our
+                # closure snix path.
+                "/var".source =
+                  pkgs.runCommand "dump-nix-db"
+                    {
+                      nativeBuildInputs = [ pkgs.nix ];
+                    }
+                    ''
+                      mkdir -p $out/nix/db
+                      export NIX_STATE_DIR=$out/nix
+                      nix-store --load-db < ${closureInfo}/registration
+                    '';
+
+              };
               repartConfig = {
-                Type = "root";
-                Format = "ext4";
-                Label = "root";
+                Format = "erofs";
+                Label = "store";
+                Minimize = "best";
+                Type = "linux-generic";
               };
             };
+
+          "20-root" = {
+            repartConfig = {
+              Type = "root";
+              Format = "ext4";
+              Label = "root";
+            };
+          };
         };
       };
     };
-
-    image.extension = lib.mkForce "raw";
   };
 }
